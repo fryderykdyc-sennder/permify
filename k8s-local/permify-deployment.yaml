@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: permify-service
+  namespace: permify-service
+  labels:
+    app: permify
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: permify-service
+  template:
+    metadata:
+      labels:
+        app: permify-service
+    spec:
+      serviceAccountName: permify-service
+      containers:
+      - name: permify
+        image: ghcr.io/permify/permify:v1.5.3
+        ports:
+        - name: http
+          containerPort: 3476
+          protocol: TCP
+        - name: grpc
+          containerPort: 3478
+          protocol: TCP
+        - name: distributed
+          containerPort: 5000
+          protocol: TCP
+        env:
+        - name: PERMIFY_CONFIG_FILE
+          value: /config/config.yaml
+        volumeMounts:
+        - name: config
+          mountPath: /config
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 3476
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 3476
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "200m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: config
+        configMap:
+          name: permify-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: permify-service
+  namespace: permify-service
+  labels:
+    app: permify-service
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 3476
+    targetPort: 3476
+    protocol: TCP
+  - name: grpc
+    port: 3478
+    targetPort: 3478
+    protocol: TCP
+  - name: distributed
+    port: 5000
+    targetPort: 5000
+    protocol: TCP
+  selector:
+    app: permify-service
+  # Headless service for distributed mode (gRPC load balancing)
+  clusterIP: None
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: permify-service-lb
+  namespace: permify-service
+  labels:
+    app: permify-service
+spec:
+  type: NodePort
+  ports:
+  - name: http
+    port: 3476
+    targetPort: 3476
+    nodePort: 30476
+    protocol: TCP
+  - name: grpc
+    port: 3478
+    targetPort: 3478
+    nodePort: 30478
+    protocol: TCP
+  selector:
+    app: permify-service

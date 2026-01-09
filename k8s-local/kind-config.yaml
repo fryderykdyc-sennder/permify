@@ -1,0 +1,12 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: permify-local
+nodes:
+- role: control-plane
+  extraPortMappings:
+  - containerPort: 30476
+    hostPort: 3476
+    protocol: TCP
+  - containerPort: 30478
+    hostPort: 3478
+    protocol: TCP

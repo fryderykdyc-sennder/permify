@@ -1,0 +1,9 @@
+entity user {}
+
+entity organization {
+    relation role_a @user
+    relation role_b @user
+    relation role_c @user
+    
+    action action_a = role_a or role_b or role_c
+}

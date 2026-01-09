@@ -1,0 +1,32 @@
+# ServiceAccount, Role and RoleBinding for Permify
+# These resources allow Permify to access the Kubernetes API for service discovery
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: permify-service
+  namespace: permify-service
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: permify-service-role
+  namespace: permify-service
+rules:
+- apiGroups: [""]
+  resources: ["endpoints", "services"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: permify-service-rolebinding
+  namespace: permify-service
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: permify-service-role
+subjects:
+- kind: ServiceAccount
+  name: permify-service
+  namespace: permify-service

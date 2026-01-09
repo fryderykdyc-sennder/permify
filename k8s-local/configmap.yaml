@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: permify-config
+  namespace: permify-service
+data:
+  config.yaml: |
+    logger:
+      level: warn
+      output: json
+
+    tracer:
+      urlpath: '/v1/traces'
+      enabled: false
+
+    meter:
+      urlpath: '/v1/metrics'
+      enabled: false
+
+    profiler:
+      enabled: false
+      port: 6060
+
+    database:
+      engine: postgres
+      uri: postgres://permify:permify123@postgres.permify-service.svc.cluster.local:5432/permify?sslmode=disable
+      auto_migrate: true
+      max_open_connections: 20
+      max_idle_connections: 5
+      max_connection_lifetime: 300s
+      max_connection_idle_time: 60s
+      garbage_collection:
+        enabled: false
+
+    server:
+      rate_limit: 1000
+      http:
+        enabled: true
+        port: 3476
+      grpc:
+        port: 3478
+
+    service:
+      circuit_breaker: false
+      watch:
+        enabled: true
+      schema:
+        cache:
+          number_of_counters: 1000
+          max_cost: 10MiB
+      permission:
+        bulk_limit: 100
+        concurrency_limit: 100
+        cache:
+          number_of_counters: 10000
+          max_cost: 10MiB
+
+    distributed:
+      enabled: true
+      address: "kubernetes:///permify-service.permify-service"
+      port: "5000"
